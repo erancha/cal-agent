@@ -1,0 +1,89 @@
+{
+  "language": {
+    "label": "Language"
+  },
+  "session": {
+    "signedInAs": "Signed in as {{email}}",
+    "signOut": "Sign out"
+  },
+  "statements": {
+    "heading": "Statements"
+  },
+  "upload": {
+    "heading": "Load a statement",
+    "label": "Statement PDF (any file name; it is stored as YYYY-MM.pdf for its billing month)",
+    "button": "Load"
+  },
+  "list": {
+    "heading": "Loaded statements",
+    "file": "File",
+    "size": "Size",
+    "modified": "Modified",
+    "sizeValue": "{{size}} KB",
+    "empty": "No statements loaded.",
+    "delete": "Delete {{file}}",
+    "confirmDelete": "Delete {{file}} from the statements folder?"
+  },
+  "status": {
+    "loading": "Loading {{file}}...",
+    "loaded": "Loaded {{file}}.",
+    "deleted": "Deleted {{file}}."
+  },
+  "landing": {
+    "steps": {
+      "signIn": {
+        "title": "Sign in with Google",
+        "text": "you see and delete only your own files."
+      },
+      "load": {
+        "title": "Load your statement PDFs"
+      },
+      "categorize": {
+        "title": "Charges are categorized on request",
+        "text": "when a caller agent asks for a month, the agent reads it, and AI picks a category only for a merchant it hasn't categorized for you before."
+      }
+    },
+    "more": "More",
+    "less": "Less",
+    "inviteLink": "Invite friends on WhatsApp",
+    "invite": {
+      "rest": [
+        "📄 You load your monthly statement PDFs on its page, and the app that reviews your spending gets every charge in its category, such as groceries or insurance.",
+        "Only you see your statements, and you sign in with your Google account, with no new password.",
+        "Here is the page:"
+      ]
+    },
+    "sourceLink": "Source code on GitHub"
+  },
+  "signIn": {
+    "button": "Sign in with Google",
+    "why": "Why sign in with Google?",
+    "closeExplanation": "Close the explanation",
+    "reasonsLead": "Signing in with Google is **safer and easier** than opening an account with a new password.",
+    "reasons": [
+      "**Google approves the sign-in.** Google gives the app only a confirmation of who you are, with no access to your data (emails, contacts and more).",
+      "**You stay in control:** you can disconnect the app at any time in your Google account's settings.",
+      "**No new password to remember,** and none that could leak from here: the app stores no passwords at all.",
+      "**Google's protections work for you:** two-step verification and alerts on a suspicious sign-in guard your sign-in here too."
+    ],
+    "googleExplanation": "Google's full explanation",
+    "googleExplanationLabel": "Google's full explanation (opens in a new tab)",
+    "scriptFailed": "Google's sign-in script did not load."
+  },
+  "refusals": {
+    "not-a-pdf": "{{file}} is not a PDF.",
+    "unreadable-statement": "{{file}} could not be read as a statement of this card.",
+    "month-covered": "{{file}} already covers {{month}}; to load another statement for that month, delete {{file}} first.",
+    "folder-unusable": "{{file}} in the statements folder cannot be used, so the new statement's month cannot be checked; delete that file first.",
+    "no-such-statement": "There is no statement named {{file}}.",
+    "file-too-large": "The file is larger than the upload limit.",
+    "bad-upload": "The upload did not carry a file; choose the file again.",
+    "not-signed-in": "Sign in with Google to see your statements.",
+    "unknown": "The request was refused: {{detail}}",
+    "noDetail": "HTTP {{status}}; see the agent log."
+  },
+  "errors": {
+    "network": "The agent could not be reached; check the connection and try again.",
+    "unexpected": "An unexpected error occurred; the details are in the browser console."
+  }
+}

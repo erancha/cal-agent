@@ -59,8 +59,9 @@ registry, `allowed-callers.yaml`, is gitignored and not checked by the hook.
 - Before any AWS work, read this account's inventory, the
   `aws-account-inventory-<account ID>.md` under `/mnt/c/Projects/-- docs --/` that lists
   the stacks deployed there and which one hosts the instance.
-- `test.sh [all|unit]` (alias `it` for `all`) — the whole quality gate: bash syntax check, ruff,
-  mypy, lint-imports, pytest, the shell tests of `scripts/tests/`; `all` needs Docker.
+- `test.sh [all|unit]` (alias `it` for `all`) — the whole quality gate: bash syntax check, the
+  page's oxlint, vitest and build into `static/` (build output, gitignored), ruff, mypy,
+  lint-imports, pytest, the shell tests of `scripts/tests/`; `all` needs Docker.
 - `init-env.sh [--force]` — creates each missing gitignored `scripts/lib/secrets.sh`,
   `params.sh` and `aws-config.sh` from its `.example.sh`; an existing file is kept unless
   `--force` is given.

@@ -1,0 +1,37 @@
+{
+  "storageKey": "cal-agent.language",
+  "accent": {
+    "light": "#15803d",
+    "dark": "#6cc28a"
+  },
+  "sourceUrl": "https://github.com/erancha/cal-agent",
+  "card": {
+    "name": "cal-agent"
+  },
+  "app": {
+    "title": "cal-agent statements"
+  },
+  "statements": {
+    "lead": "Load your Cal (כאל) statement PDFs into the folder cal-agent reads for you, or delete one from it."
+  },
+  "landing": {
+    "tagline": "Cal card charges, by category",
+    "pitch": "**Load your Cal (כאל) statement PDFs here,** and the agent will read and analyze every charge on demand from a caller agent.",
+    "steps": {
+      "load": {
+        "text": "under any file name; each is filed under its billing month."
+      }
+    },
+    "details": [
+      "Every amount and date is read from the statement itself; **AI only picks each merchant's category.**",
+      "**A month comes back whole or not at all:** its charges are checked against the total the statement prints.",
+      "Installments, standing orders and purchases abroad are read the way Cal prints them.",
+      "When a month's statement is missing, the app that asked for it waits; once you load it here, the review goes on.",
+      "cal-agent never logs in to the Cal site: it reads only the statements you load.",
+      "One statement per month: to replace one, delete the old file first."
+    ],
+    "invite": {
+      "opening": "Hi! 👋 I got a recommendation for cal-agent, for anyone with a Cal (כאל) credit card who wants their monthly spending reviewed."
+    }
+  }
+}

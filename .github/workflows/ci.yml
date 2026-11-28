@@ -13,6 +13,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
       - name: Checks, unit and integration tests, shell tests
         run: bash scripts/test.sh all
       - name: Client-side validation

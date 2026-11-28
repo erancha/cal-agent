@@ -142,7 +142,8 @@ The package is in layers whose imports point inwards
 ([Design patterns](design-patterns.md#layers-whose-imports-point-inwards)).
 
 - `src/calagent/` — the agent, in `domain`, `ports`, `application`, `adapters` and `platform`
-  layers; `static/` holds the statements page, `nginx/` the edge's image and configuration.
+  layers; `frontend/` is the statements page, built into the gitignored `static/`, `nginx/` the
+  edge's image and configuration.
 - `tests/` — the unit and integration tests, the contract's schemas and the test statement.
 - `scripts/` — the operational scripts and `common.sh`, which they share
   ([Development & deployment](development.md#deployment-scripts-scripts)).

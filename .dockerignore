@@ -12,3 +12,6 @@ backup
 anonymize-*.json
 *.real.pdf
 .git
+frontend/node_modules
+frontend/dist
+static

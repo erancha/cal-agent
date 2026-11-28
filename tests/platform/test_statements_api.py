@@ -1,25 +1,29 @@
-import re
 from collections.abc import AsyncIterator
-from dataclasses import replace
 from pathlib import Path
 
 import httpx
 import pytest
 
-from calagent.domain.errors import StatementError
-from calagent.platform.app import build_app, default_parts
-from calagent.ports.statements import StoredFile
 from tests.auth_keys import CALLER_CLIENT_ID, OTHER_KEY, PAGE_CLIENT_ID, sign
 from tests.platform.support import (
     FIXTURE,
     http_client,
     make_app,
-    make_settings,
     statement_path,
 )
 
 API = "/api/statements"
 LIMIT = 5 * 1024 * 1024
+REFUSAL_TYPES = (
+    "not-a-pdf",
+    "unreadable-statement",
+    "month-covered",
+    "folder-unusable",
+    "no-such-statement",
+    "file-too-large",
+    "bad-upload",
+    "not-signed-in",
+)
 
 
 def page_client(tmp_path: Path) -> httpx.AsyncClient:
@@ -39,7 +43,7 @@ async def test_list_without_a_token_is_401_with_a_bearer_challenge(tmp_path: Pat
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
     body = response.json()
-    assert body["type"] == "about:blank" and body["status"] == 401
+    assert body["type"] == "not-signed-in" and body["status"] == 401
     assert body["detail"].startswith("Sign in with Google to see your statements: ")
 
 
@@ -101,6 +105,7 @@ async def test_one_byte_over_the_limit_is_413(tmp_path: Path) -> None:
         response = await client.post(API, files={"file": ("a.pdf", body, "application/pdf")})
     assert response.status_code == 413
     assert response.json()["detail"] == "The file is larger than the 5 MB upload limit"
+    assert response.json()["type"] == "file-too-large"
 
 
 async def test_a_body_far_over_the_limit_is_cut_off_while_it_arrives(tmp_path: Path) -> None:
@@ -131,20 +136,6 @@ async def test_a_person_sees_and_deletes_only_their_own_folder(tmp_path: Path) -
     assert statement_path(tmp_path).exists()
 
 
-async def test_a_statement_failure_is_a_readable_problem(tmp_path: Path) -> None:
-    class Failing:
-        def list(self, person: str) -> list[StoredFile]:
-            raise StatementError("could not read 2026-09.pdf: it has no pages")
-
-    settings = make_settings(tmp_path)
-    parts = default_parts(settings)
-    app = build_app(settings, replace(parts, statements=Failing()))  # type: ignore[arg-type]
-    async with http_client(app, sign(aud=PAGE_CLIENT_ID), secret=None) as client:
-        response = await client.get(API)
-    assert response.status_code == 400
-    assert response.json()["detail"] == "could not read 2026-09.pdf: it has no pages"
-
-
 async def test_the_api_acts_for_anonymous_with_authentication_off(tmp_path: Path) -> None:
     app = make_app(tmp_path, a2a_auth_required=False)
     async with http_client(app, None, secret=None) as client:
@@ -160,93 +151,85 @@ async def test_the_auth_config_names_the_pages_client(tmp_path: Path) -> None:
     assert response.json() == {"clientId": PAGE_CLIENT_ID}
 
 
-async def test_the_page_is_served_without_a_client_id(tmp_path: Path) -> None:
-    async with http_client(make_app(tmp_path), None, secret=None) as client:
-        response = await client.get("/statements.html")
-    assert response.status_code == 200
-    assert "Cal" in response.text
-    assert ".apps.googleusercontent.com" not in response.text
-
-
-async def test_the_sign_in_explains_why_google_is_safe(tmp_path: Path) -> None:
-    async with http_client(make_app(tmp_path), None, secret=None) as client:
-        page = (await client.get("/statements.html")).text
-    assert 'aria-expanded="false"' in page
-    assert ">Why sign in with Google?</button>" in page
-    # Opening scrolls down to the explanation's last line.
-    assert 'getElementById("why-text").scrollIntoView({ behavior: "smooth", block: "end" })' in page
-    # Opening it folds the pitch's details back.
-    assert "if (open) showDetails(false);" in page
-    for lead in (
-        "safer and easier",
-        "Google approves the sign-in.",
-        "You stay in control:",
-        "No new password to remember,",
-        "Google's protections work for you:",
-    ):
-        assert f"<strong>{lead}</strong>" in page
-    link = re.search(r'<a href="https://support\.google\.com/accounts/answer/12921417"[^>]*>', page)
-    assert link is not None
-    for attribute in (
-        'target="_blank"',
-        'rel="noreferrer"',
-        'aria-label="Google\'s full explanation (opens in a new tab)"',
-    ):
-        assert attribute in link.group()
-    assert 'aria-label="Close the explanation"' in page
-
-
-async def test_the_signed_out_page_is_the_shared_landing_card(tmp_path: Path) -> None:
-    async with http_client(make_app(tmp_path), None, secret=None) as client:
-        page = " ".join((await client.get("/statements.html")).text.split())
-    assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in page
-    assert '<link rel="stylesheet" href="landing.css">' in page
-    assert '<main class="landing" id="signin" hidden>' in page
-    icon = '<img class="app-icon" src="favicon.svg" alt="">'
-    assert f'<h1 class="app-heading">{icon} cal-agent</h1>' in page
-    assert '<p class="app-tagline landing-flash">' in page
-    assert "app-version" not in page
-    assert page.count('<p class="landing-pitch">') == 1
-    assert "<strong>Charges are categorized on request</strong>" in page
-    assert '<ol class="landing-steps">' in page
-    assert '<ul class="landing-details" id="details" hidden>' in page
-    assert (
-        '<button type="button" class="landing-more landing-flash" id="more" '
-        'aria-expanded="false">More</button>'
-    ) in page
-    assert (
-        '<button type="button" class="sign-in-button" tabindex="-1">'
-        '<span class="sign-in-mark" aria-hidden="true">G</span>Sign in with Google</button>'
-    ) in page
-    assert '<div id="google-button"></div>' in page
-
-
-async def test_the_landing_links_invite_on_whatsapp_and_open_the_source(tmp_path: Path) -> None:
-    async with http_client(make_app(tmp_path), None, secret=None) as client:
-        page = " ".join((await client.get("/statements.html")).text.split())
-    footer = re.search(r'<footer class="landing-links">(.*?)</footer>', page)
-    assert footer is not None
-    links = re.findall(r"<a [^>]*>", footer.group(1))
-    assert len(links) == 2, "no demo link: cal-agent has no demo"
-    invite, source = links
-    assert 'href="https://wa.me/?text=' in invite
-    assert 'href="https://github.com/erancha/cal-agent"' in source
-    for link in links:
-        assert 'target="_blank"' in link and 'rel="noreferrer"' in link
-    assert '<span class="link-mark" aria-hidden="true">💬</span>' in footer.group(1)
-
-
-async def test_the_shared_landing_styles_and_icon_are_served(tmp_path: Path) -> None:
+async def test_the_three_page_files_are_served_without_a_token(tmp_path: Path) -> None:
     async with http_client(make_app(tmp_path), None, secret=None) as client:
         page = await client.get("/statements.html")
         css = await client.get("/landing.css")
         icon = await client.get("/favicon.svg")
-    # A browser checks each file again on every load, so an edited icon or style shows at once.
+    # A browser checks each file again on every load, so an edited file shows at once.
     assert {r.headers["cache-control"] for r in (page, css, icon)} == {"no-cache"}
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert page.content == (tmp_path / "static" / "statements.html").read_bytes()
     assert css.status_code == 200 and css.headers["content-type"].startswith("text/css")
-    assert css.content == Path("static/landing.css").read_bytes()
+    assert css.content == (tmp_path / "static" / "landing.css").read_bytes()
     assert icon.status_code == 200 and icon.headers["content-type"] == "image/svg+xml"
-    assert icon.content.startswith(b"<svg")
+    assert icon.content == (tmp_path / "static" / "favicon.svg").read_bytes()
+
+
+async def test_non_pdf_refusal_has_type_and_file(tmp_path: Path) -> None:
+    async with page_client(tmp_path) as client:
+        response = await client.post(API, files={"file": ("x.txt", b"hello", "text/plain")})
+    assert response.status_code == 400
+    body = response.json()
+    assert body["type"] == "not-a-pdf" and body["file"] == "x.txt"
+    assert body["status"] == 400 and body["detail"]
+
+
+async def test_an_unreadable_pdf_is_unreadable_statement_with_its_file(tmp_path: Path) -> None:
+    async with page_client(tmp_path) as client:
+        response = await client.post(
+            API, files={"file": ("broken.pdf", b"%PDF-1.4 nothing", "application/pdf")}
+        )
+    body = response.json()
+    assert body["type"] == "unreadable-statement" and body["file"] == "broken.pdf"
+    assert set(body) == {"type", "title", "status", "detail", "file"}
+
+
+async def test_second_upload_for_month_is_month_covered(tmp_path: Path) -> None:
+    async with page_client(tmp_path) as client:
+        assert (await client.post(API, files=pdf())).status_code == 201
+        response = await client.post(API, files=pdf())
+    assert response.status_code == 400
+    body = response.json()
+    assert body["type"] == "month-covered"
+    assert body["month"] == "2026-10" and body["file"] == "2026-10.pdf"
+
+
+async def test_an_unusable_neighbour_is_folder_unusable_with_its_file(tmp_path: Path) -> None:
+    async with page_client(tmp_path) as client:
+        folder = statement_path(tmp_path, "broken.pdf")
+        folder.write_bytes(b"%PDF-1.4 nothing")
+        response = await client.post(API, files=pdf())
+    body = response.json()
+    assert body["type"] == "folder-unusable" and body["file"] == "broken.pdf"
+    assert "not a readable PDF" in body["detail"]
+
+
+async def test_deleting_an_unlisted_name_is_no_such_statement(tmp_path: Path) -> None:
+    async with page_client(tmp_path) as client:
+        response = await client.delete(f"{API}/2026-01.pdf")
+    body = response.json()
+    assert body["type"] == "no-such-statement" and body["file"] == "2026-01.pdf"
+
+
+async def test_unauthorized_is_not_signed_in(tmp_path: Path) -> None:
+    async with http_client(make_app(tmp_path), None, secret=None) as client:
+        response = await client.get(API)
+    assert response.status_code == 401
+    assert response.json()["type"] == "not-signed-in"
+
+
+async def test_a_request_without_a_file_part_is_bad_upload(tmp_path: Path) -> None:
+    async with page_client(tmp_path) as client:
+        response = await client.post(API, data={"other": "x"}, files={"other": ("a", b"b")})
+    assert response.status_code == 400
+    assert response.json()["type"] == "bad-upload"
+
+
+def test_every_refusal_type_is_documented() -> None:
+    documented = (Path(__file__).parents[2] / "docs" / "api.md").read_text()
+    for refusal in REFUSAL_TYPES:
+        assert f"`{refusal}`" in documented
 
 
 def test_startup_refuses_a_static_folder_without_the_page(tmp_path: Path) -> None:

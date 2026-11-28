@@ -5,10 +5,10 @@ This document details the local setup, the tests and the scripts behind the
 describes what the scripts run. Each script's header comment is its full documentation, and
 `--help` prints it.
 
-**Contents:** [Working copy location](#working-copy-location) · [Configuration](#configuration) ·
-[Backend tests](#backend-tests) · [Deployment scripts (scripts/)](#deployment-scripts-scripts) ·
-[The EC2 stack](#the-ec2-stack) · [Registering a caller](#registering-a-caller) ·
-[Loading statements](#loading-statements) ·
+**Contents:** [Working copy location](#working-copy-location) · [Frontend](#frontend) ·
+[Configuration](#configuration) · [Backend tests](#backend-tests) ·
+[Deployment scripts (scripts/)](#deployment-scripts-scripts) · [The EC2 stack](#the-ec2-stack) ·
+[Registering a caller](#registering-a-caller) · [Loading statements](#loading-statements) ·
 [Running the agent on the host](#running-the-agent-on-the-host) · [Gotchas](#gotchas)
 
 ## Working copy location
@@ -17,6 +17,23 @@ Keep the checkout on the WSL ext4 filesystem (`~/projects/python/cal-agent`) rat
 `/mnt/c`. WSL reaches Windows drives through a file-sharing protocol that makes every file open a
 round trip to the Windows side, and the virtualenv install and the test runs open thousands of
 files.
+
+## Frontend
+
+The statements page is a React app in `frontend/`, bundled into one `statements.html` by Vite.
+`./scripts/test.sh` and the Dockerfile's `node:22-alpine` stage build it into `static/`, which is
+build output and gitignored, so the agent serves it from there on the host and from the image's
+copy in Compose. `public/` holds `landing.css`, shared byte for byte with the other apps' landing
+pages, and the tab's icon; Vite copies both beside the page. The page's texts are in
+`frontend/src/i18n/`: `en.json` and `he.json` are the same in every card agent, `card.en.json` and
+`card.he.json` hold this agent's own.
+
+For work on the page, start the stack, then run `AGENT_ORIGIN=http://localhost:8030 npm run dev`
+in `frontend/`: it serves the page with hot reload at http://localhost:5173 and proxies `/api` to
+the agent at `AGENT_ORIGIN`, the edge's `EDGE_HOST_PORT`. Signing in there needs
+`http://localhost:5173` as a further authorized JavaScript origin of the Google client
+([Sign-in](sign-in.md#setting-up-google)). `npm run build` needs `PAGE_OUT_DIR`, the folder to
+build into, and `npm test` runs the component tests with vitest.
 
 ## Configuration
 
@@ -73,7 +90,7 @@ missing mount source owned by root, where the agent, running as the person who s
 write uploads. On the EC2 instance the statements root is the `cal_statements` volume instead, which
 starts as a copy of the image's empty `/statements` folder, owned by the agent's user. The image
 sets `STATIC_DIR` to where it installs the page, since the installed package does not sit beside the
-repo's `static/` folder.
+repo's `static/` folder, which `test.sh` builds.
 
 Four settings or values serve tests only. `AUTH_PUBLIC_KEY_FILE` replaces Google's published keys
 with one PEM public key, so tests sign their own tokens; `CAL_TEST_SLOW_MS` makes every classifier
@@ -91,12 +108,14 @@ agent is:
 
 ## Backend tests
 
-[`test.sh`](../scripts/test.sh) is the whole quality gate: the scripts' syntax check, ruff lint
-and format check, mypy, `lint-imports` (the layer rule of `pyproject.toml`), pytest, then the
-shell tests of `scripts/tests/`. With no argument, `all` or `it` it includes the integration
-tests, which start Redis through Testcontainers and so need Docker; `unit` leaves them out. It
-needs Python 3.14, and creates `.venv` on its first run with the runtime dependencies at the pins
-of `requirements.txt`, the ones the image installs.
+[`test.sh`](../scripts/test.sh) is the whole quality gate: the scripts' syntax check, the
+frontend's lint, component tests, typecheck and build into `static/`, ruff lint and format check,
+mypy, `lint-imports` (the layer rule of `pyproject.toml`), pytest, then the shell tests of
+`scripts/tests/`. With no argument, `all` or `it` it includes the integration tests, which start
+Redis through Testcontainers and so need Docker; `unit` leaves them out. It needs Python 3.14 and
+Node.js 22, runs `npm ci` when `frontend/node_modules` is missing or older than the lockfile, and
+creates `.venv` on its first run with the runtime dependencies at the pins of `requirements.txt`,
+the ones the image installs.
 
 [`tools/validate.sh`](../scripts/tools/validate.sh) runs the agent on port 8031 and proves it
 from the client side as a registered caller; `--tck` also runs the official A2A conformance

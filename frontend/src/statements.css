@@ -1,0 +1,74 @@
+/* The page's own rules; the signed-out landing card is styled by the shared landing.css. The
+   accent is the card's, set from its card file on the root element (src/i18n/index.ts). */
+:root {
+  --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #dcdcd6; --panel: #ffffff;
+  --accent: var(--accent-light); --ok: #1d7a3a; --err: #b3261e;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --panel: #1f1f1d;
+    --accent: var(--accent-dark); --ok: #6cc28a; --err: #f08a80;
+  }
+}
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 32px 16px; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+p.lead { margin: 0 0 24px; color: var(--muted); }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px; margin-bottom: 16px; }
+h2 { font-size: 1rem; margin: 0 0 12px; }
+label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+input[type=file] { width: 100%; box-sizing: border-box; font: inherit; }
+.row { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+/* A primary button is filled with the card's accent; a secondary one is outlined in it. Callers'
+   pages follow the same convention in an accent of their own. */
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--panel); cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+#status { min-height: 1.5em; margin: 8px 0 0; }
+#status.ok { color: var(--ok); }
+#status.err { color: var(--err); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: start; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+th { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+td.num { text-align: end; font-variant-numeric: tabular-nums; }
+td.actions { width: 1%; text-align: end; }
+button.icon { display: inline-flex; padding: 4px; border-color: transparent;
+  background: transparent; color: var(--muted); }
+button.icon:hover:not(:disabled) { color: var(--err); border-color: var(--line); }
+button.icon svg { width: 16px; height: 16px; }
+.hint { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; }
+#who { display: flex; gap: 12px; align-items: center; justify-content: flex-end;
+  font-size: 0.9rem; color: var(--muted); margin: 0 0 16px; }
+
+/* The signed-out landing card (landing.css) takes the viewport over this page's column, at the
+   16px root size its rules are written for. */
+.landing { max-width: none; margin: 0; font-size: 16px; }
+/* No build line follows the tagline here, so the tagline keeps that line's gap to the pitch. */
+.landing .landing-card .app-tagline { margin-bottom: 20px; }
+/* The language switch, centered under the page as RENTracker and Summaries.AI place it: two
+   joined buttons, the current language's one filled in the accent. */
+.page-language { display: flex; justify-content: center; margin-block: 20px; }
+.language-switcher { display: inline-flex; direction: ltr; }
+.language-switcher button { margin: 0; padding: 4px 12px; background: transparent;
+  color: var(--accent); border-radius: 0; }
+.language-switcher button:first-child { border-radius: 6px 0 0 6px; }
+.language-switcher button:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+.language-switcher button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.language-switcher button[aria-pressed='false']:hover { font-weight: bolder; }
+.landing .error { color: var(--err); }
+/* Google's own button lies over the shared sign-in button, transparent; SignInLanding sizes the
+   layer to the shared button and scales Google's button to fill it. The shared button shows the
+   hover and the keyboard focus that Google's button receives. */
+.landing .sign-in { position: relative; }
+/* The layer is laid out left to right even in a right-to-left page, because SignInLanding places
+   and scales it with physical left and width. */
+.landing .sign-in-google { position: absolute; overflow: hidden; opacity: 0; direction: ltr; }
+.landing .sign-in-google > div { width: max-content; transform-origin: top left; }
+.landing .sign-in:has(.sign-in-google:hover) .sign-in-button { filter: brightness(0.93); }
+.landing .sign-in:has(.sign-in-google:focus-within) .sign-in-button {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}

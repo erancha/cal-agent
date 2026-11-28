@@ -96,20 +96,20 @@ enters the repo, and the run fails when any private word is still in the output.
 
 ## The statements page
 
-`/statements.html` is a single static page where a person signs in with Google, loads statement
-PDFs into their own folder and deletes them. It does nothing else: reading, categorizing and
-reviewing a month stay with the A2A skill and its callers. The page reads this agent's Google
-client id from `GET /api/auth/config`, keeps the ID token in memory only and sends it as the bearer
-token of every API call; a 401 brings the sign-in button back. Each route the page calls, and what
-it answers, is in [API endpoints](../api.md#the-statements-page).
+`/statements.html` is a single page, a React app built from `frontend/`, where a person signs in
+with Google, loads statement PDFs into their own folder and deletes them. It does nothing else:
+reading, categorizing and reviewing a month stay with the A2A skill and its callers. The page reads
+this agent's Google client id from `GET /api/auth/config`, keeps the ID token in memory only and
+sends it as the bearer token of every API call; a 401 brings the sign-in button back. Each route the
+page calls, and what it answers, is in [API endpoints](../api.md#the-statements-page).
 
 Signed out, the page shows one landing card, the same as the author's other apps that sign in with
 Google: the agent's name under the tab's icon, a tagline, a short pitch and three numbered steps, a
 "More" toggle that adds the details, and the sign-in area. Under the card, links invite a friend on
-WhatsApp and open the source on GitHub. The card's look is `static/landing.css`, a byte for byte
-copy of loan-simulator's stylesheet, so the pages cannot drift apart. Google's script draws its own
-Sign in with Google button, which signs the person in; it lies transparent over the card's shared
-button and at its size, so the click lands on Google's button.
+WhatsApp and open the source on GitHub. The card's look is `frontend/public/landing.css`, a byte for
+byte copy of loan-simulator's stylesheet, so the pages cannot drift apart. Google's script draws its
+own Sign in with Google button, which signs the person in; it lies transparent over the card's
+shared button and at its size, so the click lands on Google's button.
 
 An upload is refused when it is not a PDF, does not parse as a Cal statement, or is for a month
 another file already covers; a statement already loaded is not replaced, so the person removes the

@@ -27,7 +27,8 @@ replicas that share their work.
   them the same way; everything Cal-specific (the Hebrew PDF layout, installments, standing
   orders, purchases abroad) stays here.
 - People load their own statement PDFs on a web page of the agent, after signing in with their
-  Google account; each person sees and deletes only their own files.
+  Google account; each person sees and deletes only their own files. The page opens in
+  **Hebrew, right to left**, with a button to switch to **English**.
 - When the month's statement is not loaded yet, the agent asks for it and waits; once the person
   has loaded it, the caller continues the same request and gets the month.
 - A month comes back whole or not at all: the rows are checked against the total the statement
@@ -45,6 +46,7 @@ replicas that share their work.
   and SSE streams
 - **Model** — the Anthropic or OpenAI SDK, chosen by one setting, to categorize merchants
 - **Statements** — pdfplumber reads the card site's PDF
+- **Statements page** — React, Vite and react-i18next (Hebrew and English), built into the image
 - **Auth** — Google ID tokens checked with PyJWT; a secret per registered caller
 - **Runtime** — Docker Compose: two replicas behind an nginx edge, sharing tasks, their events and
   the merchant memory through Redis, on the workstation or on one EC2 instance behind CloudFront
@@ -78,8 +80,8 @@ inside a replica, the boundaries between a card agent and its caller, and a page
 ## Getting started
 
 The stack runs under Docker Compose, on this machine or on one EC2 instance behind CloudFront. It
-needs Docker with Compose 2.24+; the tests also need Python 3.14, and the client-side validation
-openssl.
+needs Docker with Compose 2.24+; the tests also need Python 3.14 and Node.js 22, and the client-side
+validation needs openssl.
 
 1. Create the agent's own Google OAuth web client, with `http://localhost:8030` as its authorized
    JavaScript origin, and add your Google account as a test user
@@ -113,8 +115,8 @@ that proves the agent without any real caller, and the gotchas.
 
 - `init-env.sh` — creates the gitignored settings files under `scripts/lib/`; `deploy.sh` runs it
   first
-- `test.sh` — the scripts' syntax, lint, type and layer checks, the unit tests and, by default,
-  the integration tests
+- `test.sh` — the scripts' syntax, the page's lint, tests and build, lint, type and layer checks,
+  the unit tests and, by default, the integration tests
 - `deploy.sh` — builds and starts Redis, two replicas and the nginx edge in Docker; `--ec2` does
   it on an EC2 instance behind CloudFront
 - `docker-helper.sh` — stops the stack, follows its logs or shows its containers
@@ -125,6 +127,7 @@ Each script's header comment is its full documentation, and `--help` prints it.
 
 - [Architecture](docs/architecture.md) — the Compose services, the boundaries, a summary per
   subsystem, the edge on EC2, storage and the codebase
+- [Features](docs/features.md) — what a person sees on the statements page, in both languages
 - [API endpoints](docs/api.md) — every route of the agent, who may call it and what it answers
 - [Workers' responsibilities and flows](docs/workers.md) — the lease sweep each replica runs
 - [A2A contract](docs/a2a-contract.md) — what cal-agent puts on the wire for the shared skill

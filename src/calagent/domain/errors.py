@@ -23,9 +23,24 @@ class InvalidTokenError(Exception):
         self.cause = cause
 
 
+class UnusableFile(StatementError):
+    """A file in a person's folder cannot be used; the reason stays out of what the page shows."""
+
+    def __init__(self, verb: str, file_name: str, reason: str) -> None:
+        super().__init__(f"could not {verb} {file_name}: {reason}")
+        self.file_name = file_name
+        self.reason = reason
+
+
 class UploadRefused(Exception):
-    """A statements-page request, an upload or a delete, was refused; the message is the
-    reason."""
+    """A statements-page request, an upload or a delete, was refused. The type is the stable name
+    the page shows its own wording for, the fields are what that wording names (file, month), and
+    the message is the English reason for logs and curl."""
+
+    def __init__(self, type: str, message: str, **fields: str) -> None:
+        super().__init__(message)
+        self.type = type
+        self.fields = fields
 
 
 class CategorizerError(Exception):

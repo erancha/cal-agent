@@ -31,7 +31,7 @@ class InMemorySource:
     def list(self, person: str) -> list[StoredFile]:
         raise NotImplementedError
 
-    def store(self, person: str, data: bytes) -> StoredFile:
+    def store(self, person: str, data: bytes, file_name: str) -> StoredFile:
         raise NotImplementedError
 
     def delete(self, person: str, file_name: str) -> None:

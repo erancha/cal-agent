@@ -15,8 +15,8 @@ This page details the tests behind [Development & deployment](development.md#bac
 
 | Command | Runs | Needs |
 |---|---|---|
-| `./scripts/test.sh unit` | The scripts' syntax (bash -n), lint (ruff), types (mypy), layer contracts (lint-imports), unit tests, the operator scripts' tests | Python 3.14 |
-| `./scripts/test.sh` (or `it`, `all`) | The above with the integration tests | Python 3.14, Docker for Redis |
+| `./scripts/test.sh unit` | The scripts' syntax (bash -n), the page's lint (oxlint), tests (vitest) and build, lint (ruff), types (mypy), layer contracts (lint-imports), unit tests, the operator scripts' tests | Python 3.14, Node.js 22 |
+| `./scripts/test.sh` (or `it`, `all`) | The above with the integration tests | Python 3.14, Node.js 22, Docker for Redis |
 | `./scripts/tools/validate.sh` | The agent proved from the client side | Python 3.14, openssl |
 | `./scripts/tools/validate.sh --tck` | The above, then the A2A conformance suite | as above, plus network to fetch the suite |
 
@@ -42,7 +42,12 @@ Tests mirror the package's layout under `tests/`. What the unit layer pins, by a
   naming the file; a file is parsed again only when it changes; each person sees only their own
   folder; an upload lands only in the person's folder under its month's name, refused uploads
   write nothing and name an unreadable neighbour; the API's 401, 400 and 413 answers, an oversized
-  body cut off while it arrives, and a path-like delete that deletes nothing.
+  body cut off while it arrives, and a path-like delete that deletes nothing. Each refusal
+  carries its type and the file or month it names; the server tests run on a folder of stub page
+  files, so none needs a built page.
+- **The statements page.** vitest runs the React components against a stand-in for the API: the
+  landing, the upload, list and delete flow, each refusal type worded in both languages with its
+  file and month isolated, and the switch between the languages.
 - **Categorizing.** Each merchant is asked once, in batches, and remembered; scores become
   confidence levels at the two thresholds; any answer outside the taxonomy or the score range is
   `uncategorized` and `low` and is not remembered; a wrong answer count fails; a changed sector or

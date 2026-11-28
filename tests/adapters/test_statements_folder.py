@@ -103,24 +103,24 @@ def test_a_non_pdf_is_ignored_by_find_and_refused_by_store(folder: StatementsFol
     assert folder.find(PERSON, "2026-10") is None
     assert [f.file_name for f in folder.list(PERSON)] == []
     with pytest.raises(UploadRefused, match="PDF"):
-        folder.store(PERSON, b"hello")
+        folder.store(PERSON, b"hello", "upload.pdf")
 
 
 def test_store_refuses_a_pdf_that_is_not_a_cal_statement(folder: StatementsFolder) -> None:
     with pytest.raises(UploadRefused):
-        folder.store(PERSON, b"%PDF-1.4 nothing")
+        folder.store(PERSON, b"%PDF-1.4 nothing", "upload.pdf")
     assert folder.list(PERSON) == []
 
 
 def test_store_names_the_file_after_its_month_and_refuses_a_second(
     folder: StatementsFolder,
 ) -> None:
-    stored = folder.store(PERSON, FIXTURE.read_bytes())
+    stored = folder.store(PERSON, FIXTURE.read_bytes(), "upload.pdf")
     assert stored.file_name == "2026-10.pdf"
     assert stored.size_bytes == FIXTURE.stat().st_size
     assert folder.list(PERSON) == [stored]
     with pytest.raises(UploadRefused, match="2026-10"):
-        folder.store(PERSON, FIXTURE.read_bytes())
+        folder.store(PERSON, FIXTURE.read_bytes(), "upload.pdf")
     assert sorted(p.name for p in (folder.root / PERSON).iterdir()) == ["2026-10.pdf"]
 
 
@@ -129,13 +129,13 @@ def test_store_refuses_a_month_covered_by_a_differently_named_file(
 ) -> None:
     put(folder, "whatever.pdf")
     with pytest.raises(UploadRefused, match="2026-10"):
-        folder.store(PERSON, FIXTURE.read_bytes())
+        folder.store(PERSON, FIXTURE.read_bytes(), "upload.pdf")
 
 
 def test_delete_removes_a_listed_file_and_refuses_an_unknown_name(
     folder: StatementsFolder,
 ) -> None:
-    folder.store(PERSON, FIXTURE.read_bytes())
+    folder.store(PERSON, FIXTURE.read_bytes(), "upload.pdf")
     with pytest.raises(UploadRefused, match="2026-09.pdf"):
         folder.delete(PERSON, "2026-09.pdf")
     with pytest.raises(UploadRefused):
@@ -164,7 +164,7 @@ def test_a_person_that_is_not_a_single_safe_component_is_refused(
     for call in (
         lambda: folder.find(person, "2026-10"),
         lambda: folder.list(person),
-        lambda: folder.store(person, FIXTURE.read_bytes()),
+        lambda: folder.store(person, FIXTURE.read_bytes(), "upload.pdf"),
         lambda: folder.delete(person, "2026-10.pdf"),
     ):
         with pytest.raises(ValueError):
@@ -174,7 +174,7 @@ def test_a_person_that_is_not_a_single_safe_component_is_refused(
 def test_store_names_an_unreadable_neighbour_instead_of_failing(folder: StatementsFolder) -> None:
     put(folder, "broken.pdf", b"%PDF-1.4 nothing")
     with pytest.raises(UploadRefused) as refused:
-        folder.store(PERSON, FIXTURE.read_bytes())
+        folder.store(PERSON, FIXTURE.read_bytes(), "upload.pdf")
     assert str(refused.value).startswith(
         "2026-10 cannot be checked while broken.pdf is unusable: it is not a readable PDF"
     )
@@ -187,7 +187,7 @@ def test_store_names_a_neighbour_whose_name_disagrees_with_its_content(
 ) -> None:
     put(folder, "2026-09.pdf")
     with pytest.raises(UploadRefused) as refused:
-        folder.store(PERSON, FIXTURE.read_bytes())
+        folder.store(PERSON, FIXTURE.read_bytes(), "upload.pdf")
     assert str(refused.value) == (
         "2026-10 cannot be checked while 2026-09.pdf is unusable: it is named for 2026-09 but "
         "holds 2026-10. Fix or delete that file first"
@@ -196,7 +196,7 @@ def test_store_names_a_neighbour_whose_name_disagrees_with_its_content(
 
 def test_store_refuses_a_pdf_without_pages(folder: StatementsFolder, tmp_path: Path) -> None:
     with pytest.raises(UploadRefused, match="no pages"):
-        folder.store(PERSON, zero_page_pdf(tmp_path / "empty.pdf").read_bytes())
+        folder.store(PERSON, zero_page_pdf(tmp_path / "empty.pdf").read_bytes(), "upload.pdf")
 
 
 def test_delete_refuses_a_file_another_replica_removed(

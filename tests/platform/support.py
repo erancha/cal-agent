@@ -68,8 +68,13 @@ def make_settings(tmp_path: Path, **overrides: Any) -> Settings:
     key.write_bytes(PUBLIC_PEM)
     statements = tmp_path / "statements"
     statements.mkdir(exist_ok=True)
+    static = tmp_path / "static"
+    static.mkdir(exist_ok=True)
+    for name in ("statements.html", "landing.css", "favicon.svg"):
+        (static / name).write_text(f"stub {name}")
     values: dict[str, Any] = {
         "statements_dir": statements,
+        "static_dir": static,
         "llm_model": "keyword",
         "auth_client_id": PAGE_CLIENT_ID,
         "a2a_callers_file": callers,
