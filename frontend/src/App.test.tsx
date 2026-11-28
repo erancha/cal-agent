@@ -51,6 +51,8 @@ describe('App', () => {
     expect(heading).toBeInTheDocument()
     expect(screen.getByText(cardHe.landing.tagline)).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: he.upload.heading })).not.toBeInTheDocument()
+    // Google's button is drawn only once the page has set Google up with the client id.
+    await screen.findByRole('button', { name: 'Sign in with Google' })
     expect(FakeGoogleIdentity.current().clientIds).toEqual(['card-test-client'])
     expect(agent.requests.map((r) => r.path)).toEqual(['/api/auth/config'])
   })
