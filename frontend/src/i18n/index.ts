@@ -22,15 +22,18 @@ export type Language = 'he' | 'en'
 
 // The card settings that are not text; both card files carry the same ones, and the English
 // file's are read.
-const { storageKey, accent, sourceUrl } = cardEn
+const { storageKey, accent, sourceUrl, providerUrl } = cardEn
 
 function textsOf(card: typeof cardEn): object {
-  const { storageKey: _key, accent: _accent, sourceUrl: _source, ...texts } = card
+  const { storageKey: _key, accent: _accent, sourceUrl: _source, providerUrl: _provider, ...texts } =
+    card
   return texts
 }
 
 export const STORAGE_KEY = storageKey
 export const SOURCE_URL = sourceUrl
+/** The card issuer's site, where a person downloads their statement PDFs. */
+export const PROVIDER_URL = providerUrl
 
 /** Each key lives in either the shared files or the card files, never both, so the merge only
  * joins the two trees. */

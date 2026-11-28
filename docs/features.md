@@ -6,15 +6,15 @@ agent does with a file is in [The statements page](architecture/statements.md#th
 the routes it calls are in [API endpoints](api.md#the-statements-page).
 
 **Contents:** [Languages](#languages) · [Sign-in landing](#sign-in-landing) ·
-[Statements](#statements)
+[Top bar and menu](#top-bar-and-menu) · [Statements](#statements)
 
 ## Languages
 
-The page opens in Hebrew, laid out right to left. Two joined buttons at the bottom of the page,
-EN and עב, switch the language, on the sign-in landing and on a signed-in page alike; the current
-language's button is filled. The choice is kept in the browser under `cal-agent.language`, so the
-next visit opens in it. Switching changes `<html lang dir>`, the tab's title and the number and
-date formats, as well as every text of the page, the status line included.
+The page opens in Hebrew, laid out right to left. Two joined buttons, EN and עב, switch the
+language: under the links on the sign-in landing, and in the menu of the top bar on the statements
+page; the current language's button is filled. The choice is kept in the browser under
+`cal-agent.language`, so the next visit opens in it. Switching changes `<html lang dir>`, the tab's
+title and the number and date formats, as well as every text of the page, the status line included.
 
 - **Page texts** come from one locale file per language in `frontend/src/i18n/`; the server never
   sends a page text.
@@ -30,9 +30,19 @@ statement PDFs, charges are categorized on request) and a "More" toggle that add
 sign-in area has Google's own button, and a "Why sign in with Google?" toggle that explains why it
 is safe. Under the card, links invite a friend on WhatsApp and open the source on GitHub.
 
+## Top bar and menu
+
+A signed-in page opens with a top bar, the same as RENTracker's and Summaries.AI's: the icon and the
+card agent's name at one end, and at the other a button with the person's initial and name. The
+button opens a menu under it, holding the person's name and email, the language switch and sign-out;
+a press outside the menu, or Escape, closes it. The name is the one Google gives, or the email when
+Google gives none. With authentication off nobody is signed in, so the button shows three lines
+instead and its menu holds only the language switch.
+
 ## Statements
 
-Signed in, the page shows the person's address with a sign-out button, and three parts.
+Under the top bar, the statements page says to load the card's statement PDFs, with a link to the
+card issuer's site where they are downloaded, and has three parts.
 
 - **Load a statement.** A file picker for a PDF under any name and a Load button. The statement is
   stored under its billing month, such as `2026-10.pdf`.

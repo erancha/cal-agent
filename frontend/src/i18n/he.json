@@ -2,8 +2,10 @@
   "language": {
     "label": "שפה"
   },
+  "menu": {
+    "open": "פתיחת התפריט"
+  },
   "session": {
-    "signedInAs": "מחוברים כ־{{email}}",
     "signOut": "יציאה"
   },
   "statements": {

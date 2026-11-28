@@ -2,8 +2,10 @@
   "language": {
     "label": "Language"
   },
+  "menu": {
+    "open": "Open the menu"
+  },
   "session": {
-    "signedInAs": "Signed in as {{email}}",
     "signOut": "Sign out"
   },
   "statements": {

@@ -1,7 +1,7 @@
 import type { GoogleCredential, GoogleIdentity } from '../google.ts'
 
 /** A Google ID token for the given claims; only its payload is read by the page. */
-export function idToken(claims: { email?: string; sub: string }): string {
+export function idToken(claims: { name?: string; email?: string; sub: string }): string {
   const payload = btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_')
   return `header.${payload.replace(/=+$/, '')}.signature`
 }

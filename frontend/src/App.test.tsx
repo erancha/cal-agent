@@ -8,7 +8,7 @@ import en from './i18n/en.json'
 import he from './i18n/he.json'
 import { i18n } from './i18n/index.ts'
 import { FakeAgent, problemResponse } from './test/fakeAgent.ts'
-import { FakeGoogleIdentity } from './test/fakeGoogle.ts'
+import { FakeGoogleIdentity, idToken } from './test/fakeGoogle.ts'
 
 let agent: FakeAgent
 
@@ -69,7 +69,6 @@ describe('App', () => {
     expect(within(rows[1]).getByText('20 ק״ב')).toBeInTheDocument()
     expect(within(rows[2]).getByText('31 ק״ב')).toBeInTheDocument()
     expect(screen.queryByText(he.list.empty)).not.toBeInTheDocument()
-    expect(screen.getByText('person@example.com').tagName).toBe('BDI')
     const list = agent.requests.find((r) => r.path === '/api/statements')
     expect(list?.authorization).toBe(`Bearer ${FakeGoogleIdentity.credential}`)
   })
@@ -194,8 +193,40 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: he.list.heading })).not.toBeInTheDocument()
   })
 
+  it('heads the page with the card name and a menu holding the person, language and sign-out', async () => {
+    const user = await signIn()
+    const header = document.querySelector('header.app-header') as HTMLElement
+    expect(within(header).getByText(cardHe.card.name)).toHaveClass('app-name')
+    const menuButton = within(header).getByRole('button', { name: 'person@example.com' })
+    expect(menuButton.querySelector('.avatar')).toHaveTextContent('P')
+    expect(screen.queryByRole('group', { name: he.language.label })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: he.session.signOut })).not.toBeInTheDocument()
+
+    await user.click(menuButton)
+    const menu = document.getElementById('app-menu') as HTMLElement
+    expect(within(menu).getByText('person@example.com')).toHaveClass('menu-user-name')
+    expect(within(menu).getByRole('group', { name: he.language.label })).toHaveTextContent('ENעב')
+    expect(within(menu).getByRole('button', { name: he.session.signOut })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(document.getElementById('app-menu')).toBeNull()
+  })
+
+  it('names the person by the name their token carries, with the address under it', async () => {
+    FakeGoogleIdentity.credential = idToken({ name: 'Dana', email: 'dana@example.com', sub: '1002' })
+    try {
+      const user = await signIn()
+      await user.click(screen.getByRole('button', { name: 'Dana' }))
+      const menu = document.getElementById('app-menu') as HTMLElement
+      expect(within(menu).getByText('Dana')).toHaveClass('menu-user-name')
+      expect(within(menu).getByText('dana@example.com')).toHaveClass('menu-user-email')
+    } finally {
+      FakeGoogleIdentity.credential = idToken({ email: 'person@example.com', sub: '1001' })
+    }
+  })
+
   it('signing out returns to the landing page and stops automatic sign-in', async () => {
     const user = await signIn()
+    await user.click(screen.getByRole('button', { name: 'person@example.com' }))
     await user.click(screen.getByRole('button', { name: he.session.signOut }))
     expect(await screen.findByText(cardHe.landing.tagline)).toBeInTheDocument()
     expect(FakeGoogleIdentity.current().autoSelectDisabled).toBe(1)
@@ -208,6 +239,8 @@ describe('App', () => {
     expect(await screen.findByText('2026-10.pdf')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: he.upload.heading })).toBeInTheDocument()
     expect(screen.queryByText(cardHe.landing.tagline)).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: he.menu.open }))
+    expect(screen.getByRole('group', { name: he.language.label })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: he.session.signOut })).not.toBeInTheDocument()
     expect(agent.requests.find((r) => r.path === '/api/statements')?.authorization).toBeNull()
   })
@@ -226,6 +259,7 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
     expect(await screen.findByRole('status')).toHaveTextContent(he.errors.unexpected)
+    await user.click(screen.getByRole('button', { name: he.menu.open }))
     await user.click(screen.getByRole('button', { name: 'EN' }))
     expect(statusLine()).toHaveTextContent(en.errors.unexpected)
     expect(logged).toHaveBeenCalledExactlyOnceWith('unexpected failure', expect.any(TypeError))
@@ -235,10 +269,15 @@ describe('App', () => {
     const user = await signIn()
     await chooseAndLoad(user, pdf('statement.pdf'))
     await vi.waitFor(() => expect(statusLine()).toHaveClass('ok'))
+    await user.click(screen.getByRole('button', { name: 'person@example.com' }))
     await user.click(screen.getByRole('button', { name: 'EN' }))
     expect(statusLine()).toHaveTextContent(en.status.loaded.replace('{{file}}', '2026-10.pdf'))
     const heading = screen.getByRole('heading', { level: 1, name: en.statements.heading })
     expect(heading).toBeInTheDocument()
-    expect(screen.getByText(cardEn.statements.lead)).toBeInTheDocument()
+    expect(screen.getByText(cardEn.statements.lead, { exact: false })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: cardEn.statements.providerLink })).toHaveAttribute(
+      'href',
+      cardEn.providerUrl,
+    )
   })
 })

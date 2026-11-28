@@ -8,20 +8,28 @@ import {
   type StoredFile,
   uploadStatement,
 } from './api.ts'
+import { AppHeader, type Person } from './AppHeader.tsx'
 import { loadedGoogleIdentity } from './google.ts'
 import { failureText, isExpectedFailure } from './i18n/failureText.tsx'
-import { LanguageSwitcher } from './i18n/LanguageSwitcher.tsx'
+import { PROVIDER_URL } from './i18n/index.ts'
 import { withData } from './i18n/rich.tsx'
 import { SignInLanding } from './SignInLanding.tsx'
 import { StatementsList } from './StatementsList.tsx'
 import { type Status, StatusLine } from './StatusLine.tsx'
 import { UploadForm } from './UploadForm.tsx'
 
-/** The address a Google ID token names, or its subject when the token carries no address. */
-function emailOf(credential: string): string {
+/** The person a Google ID token names; it carries the name and the address only for the scopes
+ * the button asks, and the subject always. */
+function personOf(credential: string): Person {
   const payload = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-  const claims = JSON.parse(atob(payload)) as { email?: string; sub: string }
-  return claims.email ?? claims.sub
+  // atob yields one character per byte, and a name may be Hebrew, so the bytes are read as UTF-8.
+  const bytes = Uint8Array.from(atob(payload), (char) => char.charCodeAt(0))
+  const claims = JSON.parse(new TextDecoder().decode(bytes)) as {
+    name?: string
+    email?: string
+    sub: string
+  }
+  return { name: claims.name ?? claims.email ?? claims.sub, email: claims.email ?? null }
 }
 
 /**
@@ -39,8 +47,8 @@ export function App() {
   const { t } = useTranslation()
   // The agent's Google client id: undefined until the agent answers, null with authentication off.
   const [clientId, setClientId] = useState<string | null | undefined>(undefined)
-  // The signed-in person's address; null while nobody is signed in.
-  const [email, setEmail] = useState<string | null>(null)
+  // The signed-in person; null while nobody is signed in.
+  const [person, setPerson] = useState<Person | null>(null)
   const [statements, setStatements] = useState<StoredFile[] | null>(null)
   const [status, setStatus] = useState<Status | null>(null)
   // The signed-in person's Google ID token; null until they sign in, and again after a 401 or a
@@ -49,7 +57,7 @@ export function App() {
 
   const signOut = useCallback(() => {
     credential.current = null
-    setEmail(null)
+    setPerson(null)
     setStatements(null)
     setStatus(null)
   }, [])
@@ -95,7 +103,7 @@ export function App() {
   const onCredential = useCallback(
     (token: string) => {
       credential.current = token
-      setEmail(emailOf(token))
+      setPerson(personOf(token))
       void refresh()
     },
     [refresh],
@@ -117,41 +125,36 @@ export function App() {
     await refresh()
   }
 
-  if (typeof clientId === 'string' && email === null) {
+  if (typeof clientId === 'string' && person === null) {
     return <SignInLanding clientId={clientId} onCredential={onCredential} />
   }
   return (
-    <main>
-      <header id="who">
-        {email !== null && (
+    <>
+      <AppHeader
+        appName={t('card.name')}
+        person={person}
+        onSignOut={() => {
+          loadedGoogleIdentity().disableAutoSelect()
+          signOut()
+        }}
+      />
+      <main>
+        <h1>{t('statements.heading')}</h1>
+        <p className="lead">
+          {t('statements.lead')}{' '}
+          <a href={PROVIDER_URL} target="_blank" rel="noreferrer">
+            {t('statements.providerLink')}
+          </a>
+        </p>
+        {clientId === undefined ? (
+          status !== null && <StatusLine status={status} />
+        ) : (
           <>
-            <span>{withData('session.signedInAs', { email })}</span>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                loadedGoogleIdentity().disableAutoSelect()
-                signOut()
-              }}
-            >
-              {t('session.signOut')}
-            </button>
+            <UploadForm status={status} onChoose={() => setStatus(null)} onLoad={load} />
+            <StatementsList statements={statements} onDelete={remove} />
           </>
         )}
-      </header>
-      <h1>{t('statements.heading')}</h1>
-      <p className="lead">{t('statements.lead')}</p>
-      {clientId === undefined ? (
-        status !== null && <StatusLine status={status} />
-      ) : (
-        <>
-          <UploadForm status={status} onChoose={() => setStatus(null)} onLoad={load} />
-          <StatementsList statements={statements} onDelete={remove} />
-        </>
-      )}
-      <div className="page-language">
-        <LanguageSwitcher />
-      </div>
-    </main>
+      </main>
+    </>
   )
 }

@@ -1,10 +1,11 @@
 {
   "storageKey": "cal-agent.language",
   "accent": {
-    "light": "#15803d",
-    "dark": "#6cc28a"
+    "light": "#1f5fbf",
+    "dark": "#6ea4f0"
   },
   "sourceUrl": "https://github.com/erancha/cal-agent",
+  "providerUrl": "https://www.cal-online.co.il",
   "card": {
     "name": "cal-agent"
   },
@@ -12,7 +13,8 @@
     "title": "cal-agent statements"
   },
   "statements": {
-    "lead": "Load your Cal (כאל) statement PDFs into the folder cal-agent reads for you, or delete one from it."
+    "lead": "Load your Cal (כאל) statement PDFs here.",
+    "providerLink": "Download them from the Cal (כאל) site"
   },
   "landing": {
     "tagline": "Cal card charges, by category",
