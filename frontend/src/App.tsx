@@ -150,7 +150,12 @@ export function App() {
           status !== null && <StatusLine status={status} />
         ) : (
           <>
-            <UploadForm status={status} onChoose={() => setStatus(null)} onLoad={load} />
+            <UploadForm
+              status={status}
+              listed={statements === null ? null : statements.map(({ fileName }) => fileName)}
+              onChoose={() => setStatus(null)}
+              onLoad={load}
+            />
             <StatementsList statements={statements} onDelete={remove} />
           </>
         )}

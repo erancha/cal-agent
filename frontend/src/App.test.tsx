@@ -39,7 +39,8 @@ function statusLine(): HTMLElement {
 
 async function chooseAndLoad(user: ReturnType<typeof userEvent.setup>, file: File) {
   await user.upload(screen.getByLabelText(he.upload.label), file)
-  await user.click(screen.getByRole('button', { name: he.upload.button }))
+  // A file that is not listed starts the countdown, which shows on the button after its name.
+  await user.click(screen.getByRole('button', { name: new RegExp(`^${he.upload.button}`) }))
 }
 
 const pdf = (name: string) => new File(['%PDF-1.7'], name, { type: 'application/pdf' })

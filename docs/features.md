@@ -45,7 +45,9 @@ Under the top bar, the statements page says to load the card's statement PDFs, w
 card issuer's site where they are downloaded, and has three parts.
 
 - **Load a statement.** A file picker for a PDF under any name and a Load button. The statement is
-  stored under its billing month, such as `2026-10.pdf`.
+  stored under its billing month, such as `2026-10.pdf`. A chosen file whose name is not listed
+  loads by itself after 10 seconds, counted down on the button; opening the picker again or
+  clicking Load stops the countdown.
 - **Loaded statements.** A table of each file's name, size in KB and modified time, formatted for
   the page's language, with a delete button per row that asks for confirmation. An empty folder
   says so.

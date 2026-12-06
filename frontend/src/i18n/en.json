@@ -14,7 +14,8 @@
   "upload": {
     "heading": "Load a statement",
     "label": "Statement PDF (any file name; it is stored as YYYY-MM.pdf for its billing month)",
-    "button": "Load"
+    "button": "Load",
+    "buttonCountdown": "Load ({{seconds}})"
   },
   "list": {
     "heading": "Loaded statements",
