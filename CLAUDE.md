@@ -77,7 +77,7 @@ registry, `allowed-callers.yaml`, is gitignored and not checked by the hook.
 - `lib/ec2.sh` — the EC2 target: the stack's deploy, SSH with an Instance Connect key, Compose
   against the instance's daemon. It, `template-ec2.yaml`, `lib/settings-guard.sh` (the checks
   behind the pre-commit hook) and `.githooks/pre-commit` are the same files in every Docker
-  Compose repo, copied from loan-simulator byte for byte.
+  Compose repo, copied from loan-analyzer byte for byte.
 - `tools/register-caller.sh` — registers or replaces an A2A caller in `allowed-callers.yaml`.
 - `tools/validate.sh [--tck]` — proves the agent from the client side; `--tck` adds the A2A TCK.
 - `tools/anonymize-statement.py` — copies a statement PDF with the holder's details replaced.

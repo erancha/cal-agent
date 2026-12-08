@@ -1,4 +1,4 @@
-# 0007. A guest on loan-simulator's EC2 instance, behind a CloudFront distribution of its own
+# 0007. A guest on loan-analyzer's EC2 instance, behind a CloudFront distribution of its own
 
 - Status: Accepted
 - Date: 2026-11-16
@@ -8,14 +8,14 @@
 The stack ran only on a workstation under Docker Compose
 ([ADR 0002](0002-replicas-sharing-redis-under-docker-compose.md)), and Google sign-in accepts only
 `localhost` or a public hostname, so nobody away from that machine could load a statement. The
-Docker Compose repos of the demo share one deployment scheme: loan-simulator's stack owns one ARM
+Docker Compose repos of the demo share one deployment scheme: loan-analyzer's stack owns one ARM
 instance with Docker, behind CloudFront, and the other repos join it as guests. The stack
 bind-mounted the edge's configuration, the callers registry and the statements folder from the
 workstation, and none of them exists on the instance.
 
 ## Decision
 
-`deploy.sh --ec2` runs the same Compose stack on loan-simulator's instance, as the guest stack
+`deploy.sh --ec2` runs the same Compose stack on loan-analyzer's instance, as the guest stack
 `cal-agent` of the shared template, `scripts/template-ec2.yaml`.
 
 - The guest stack opens the edge's port, 8030, to CloudFront's servers in the host's security

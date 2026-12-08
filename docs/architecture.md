@@ -119,7 +119,7 @@ settings are in [Development & deployment](development.md#configuration).
 
 The `edge` service is the one way in: on the workstation it publishes port 8030, and on EC2 a
 CloudFront distribution in front of it gives the stack the `https` address the card advertises
-there ([ADR 0007](adr/0007-guest-on-loan-simulators-ec2-instance.md)). How it spreads and streams
+there ([ADR 0007](adr/0007-guest-on-loan-analyzers-ec2-instance.md)). How it spreads and streams
 calls is in [The edge service](architecture/scaling.md#the-edge-service); what the instance's
 Compose file changes and how images reach it in [The EC2 stack](development.md#the-ec2-stack).
 

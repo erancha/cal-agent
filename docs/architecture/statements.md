@@ -107,7 +107,7 @@ Signed out, the page shows one landing card, the same as the author's other apps
 Google: the agent's name under the tab's icon, a tagline, a short pitch and three numbered steps, a
 "More" toggle that adds the details, and the sign-in area. Under the card, links invite a friend on
 WhatsApp and open the source on GitHub. The card's look is `frontend/public/landing.css`, a byte for
-byte copy of loan-simulator's stylesheet, so the pages cannot drift apart. Google's script draws its
+byte copy of loan-analyzer's stylesheet, so the pages cannot drift apart. Google's script draws its
 own Sign in with Google button, which signs the person in; it lies transparent over the card's
 shared button and at its size, so the click lands on Google's button.
 

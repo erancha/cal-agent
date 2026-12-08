@@ -32,7 +32,7 @@ function whatsAppInviteUrl(): string {
  * The signed-out page: one card that pitches the card agent over the sign-in button, with a
  * toggle that adds the details and one that explains signing in with Google, one of the two open
  * at a time. Links under the card invite a friend or open the source; the language switch sits
- * under them. Its markup is loan-simulator's, which the shared landing.css styles.
+ * under them. Its markup is loan-analyzer's, which the shared landing.css styles.
  */
 export function SignInLanding({ clientId, onCredential }: Props) {
   const { t } = useTranslation()

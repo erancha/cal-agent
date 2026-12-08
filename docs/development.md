@@ -173,7 +173,7 @@ user has these by default; an administrator has them all.
 CloudFormation template, [`template-ec2.yaml`](../scripts/template-ec2.yaml), that hosts the
 instance or joins another Docker Compose repo's as a guest: it opens port 8030 to CloudFront's
 servers and adds a CloudFront distribution whose https address is the way in, and which the card
-advertises there ([ADR 0007](adr/0007-guest-on-loan-simulators-ec2-instance.md)). The images are
+advertises there ([ADR 0007](adr/0007-guest-on-loan-analyzers-ec2-instance.md)). The images are
 built on the deployer's machine for ARM and loaded into the instance's Docker daemon over SSH, and
 Compose runs there against that daemon, so nothing is bind-mounted from the deployer's machine: the
 edge's configuration is part of its image, Compose copies the callers registry into each replica,
