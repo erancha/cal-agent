@@ -47,13 +47,13 @@ def test_the_advertised_url_is_the_agent_url_when_set() -> None:
 
 def test_settings_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("STATEMENTS_DIR", "data")
-    monkeypatch.setenv("LLM_MODEL", "openai:gpt-5-mini")
+    monkeypatch.setenv("LLM_MODEL", "openai:gpt-5.4-mini")
     monkeypatch.setenv("AUTH_CLIENT_ID", "agent-client")
     monkeypatch.setenv("TASKS_TTL", "P2D")
     sut = Settings()  # type: ignore[call-arg]
     assert (sut.statements_dir, sut.llm_model, sut.tasks_ttl.days) == (
         Path("data"),
-        "openai:gpt-5-mini",
+        "openai:gpt-5.4-mini",
         2,
     )
 

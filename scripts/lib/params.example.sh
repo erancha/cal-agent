@@ -5,7 +5,7 @@
 
 # Required: provider:model of the model that categorizes merchants, for the provider anthropic or
 # openai. Classifying merchants with a usable confidence score wants the Haiku or mini tier, not
-# the smallest one: anthropic:claude-haiku-5-5 or openai:gpt-5-mini. The value keyword selects a
+# the smallest one: anthropic:claude-haiku-5-5 or openai:gpt-5.4-mini. The value keyword selects a
 # fixed keyword table that needs no API key; the tests and tools/validate.sh use it.
 export LLM_MODEL="anthropic:claude-haiku-5-5"
 

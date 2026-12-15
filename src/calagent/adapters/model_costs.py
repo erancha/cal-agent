@@ -17,18 +17,19 @@ from dataclasses import dataclass
 MODEL_CALL_LOGGER = "model_call"
 
 # Dollars per million input, output, cache-read and cache-write tokens, keyed by the model id of a
-# provider:model setting, from the providers' price pages on 2026-11-21. Anthropic prices a cache
-# write, for an entry that lives five minutes, at 1.25 times the input price; OpenAI charges
-# nothing to write. Claude Haiku 5.5's prices hold for prompts up to 100K tokens, and the GPT-6
-# models' for prompts up to 272K; a longer prompt is billed higher than its line says.
+# provider:model setting, from the providers' price pages on 2026-11-21 (the GPT-5.4 models' on
+# 2026-12-15). Anthropic prices a cache write, for an entry that lives five minutes, at 1.25 times
+# the input price; OpenAI charges nothing to write. Claude Haiku 5.5's prices hold for prompts up
+# to 100K tokens, and the GPT-6 models' for prompts up to 272K; a longer prompt is billed higher
+# than its line says.
 PRICE_PER_MILLION = {
     "claude-opus-5": (5.0, 25.0, 0.5, 6.25),
     "claude-sonnet-4-6": (3.0, 15.0, 0.3, 3.75),
     "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
     "claude-haiku-4-5-20251001": (1.0, 5.0, 0.1, 1.25),
     "gpt-6.2-astra": (8.0, 40.0, 0.4, 0.0),
-    "gpt-5-mini": (0.25, 2.0, 0.025, 0.0),
-    "gpt-5-nano": (0.05, 0.40, 0.005, 0.0),
+    "gpt-5.4-mini": (0.75, 4.50, 0.075, 0.0),
+    "gpt-5.4-nano": (0.20, 1.25, 0.02, 0.0),
 }
 
 

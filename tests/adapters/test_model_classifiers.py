@@ -58,7 +58,7 @@ def _openai(
     client = openai.AsyncOpenAI(
         api_key="k", max_retries=0, http_client=httpx2.AsyncClient(transport=transport)
     )
-    return OpenAIClassifier("gpt-5-mini", "k", client=client), sent
+    return OpenAIClassifier("gpt-5.4-mini", "k", client=client), sent
 
 
 def _anthropic_reply(
@@ -181,7 +181,7 @@ def test_the_answer_schema_satisfies_strict_mode_at_every_level() -> None:
     ("setting", "adapter"),
     [
         ("anthropic:claude-haiku-5-5", AnthropicClassifier),
-        ("openai:gpt-5-mini", OpenAIClassifier),
+        ("openai:gpt-5.4-mini", OpenAIClassifier),
     ],
 )
 def test_factory_picks_the_provider_adapter(setting: str, adapter: Callable[..., object]) -> None:
@@ -311,10 +311,10 @@ async def test_an_openai_call_bills_its_cached_prefix_at_the_cached_price(
     await classifier.classify(QUERIES)
 
     [line] = _logged_lines(caplog)
-    assert (line["kind"], line["model"]) == ("categorize", "openai:gpt-5-mini")
+    assert (line["kind"], line["model"]) == ("categorize", "openai:gpt-5.4-mini")
     assert (line["input_tokens"], line["cache_read_tokens"], line["cache_write_tokens"]) == (
         200,
         800,
         0,
     )
-    assert line["cost"] == pytest.approx((200 * 0.25 + 50 * 2.00 + 800 * 0.025) / 1e6)
+    assert line["cost"] == pytest.approx((200 * 0.75 + 50 * 4.50 + 800 * 0.075) / 1e6)
