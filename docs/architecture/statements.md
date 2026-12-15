@@ -79,11 +79,12 @@ right-aligned columns:
   so are the side panel's words. An amount in the benefit column fails the parse naming it, since
   it is a charge's amount drawn out of its column, never a mark.
 
-A month comes back whole or not at all. Rows are read until the total line, across pages, and the
-charged amounts must add up to the printed total, so a row that is lost or misread fails the parse
-with both sums instead of quietly shrinking the month. The statement prints no voucher numbers, so
-a row's id is the charge date and the row's position, `20261002-01`: stable for one file and
-unique across months.
+A month comes back whole or not at all. Rows are read until the total line, across pages: the
+footer every page prints, which opens with `ט.ל.ח`, ends a page's rows, and the table goes on
+under the next page's header. The charged amounts must add up to the printed total, so a row that
+is lost or misread fails the parse with both sums instead of quietly shrinking the month. The
+statement prints no voucher numbers, so a row's id is the charge date and the row's position,
+`20261002-01`: stable for one file and unique across months.
 
 The test statement, `tests/statements/2026-10.pdf` (19 rows), is a real statement with the holder's
 private details replaced by `scripts/tools/anonymize-statement.py`. The Cal PDF draws some words one

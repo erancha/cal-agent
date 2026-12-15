@@ -185,3 +185,34 @@ def test_an_amount_in_the_benefit_column_fails_naming_it() -> None:
 def test_a_benefit_mark_or_side_panel_word_is_dropped(text: str) -> None:
     line = [*row_words(100.0, "13", "ןושאר"), Word(text, 64.0, 76.0, 100.0)]
     assert set(cal_parser._cells(line, COLUMNS)) == {"date", "merchant", "charged_amount"}
+
+
+def table_page(*below_header: list[Word]) -> list[list[Word]]:
+    """A page's lines: the charges table's two header lines, then the given lines."""
+    second_header = [
+        Word("הקסעה", 515.0, 538.3, 348.0),
+        Word("גצוה", 260.0, 275.3, 348.0),
+        Word("הקסעה", 223.0, 246.5, 348.0),
+        Word("בויח", 168.0, 181.9, 348.0),
+    ]
+    return [HEADER, second_header, *below_header]
+
+
+def test_a_table_cut_by_the_page_footer_continues_on_the_next_page() -> None:
+    side_panel = [Word("SPGNRC202612141", 30.0, 94.0, 649.0)]
+    footer = [
+        Word("ח.ל.ט", 523.0, 538.3, 653.0),
+        Word("רושיאל", 370.0, 386.0, 653.0),
+        Word("PRD-059971", 131.0, 157.0, 653.0),
+    ]
+    below_footer = [Word("יארשא", 249.0, 330.0, 685.0)]
+    total = [Word('כ"הס', 254.0, 273.0, 380.0), Word("154.00", 149.0, 181.9, 380.0)]
+    pages = [
+        table_page(row_words(613.0, "13", "ןושאר"), side_panel, footer, below_footer),
+        table_page(row_words(360.0, "14", "ינש"), total),
+    ]
+
+    rows, printed_total = cal_parser._read_table(pages)
+
+    assert [row.text("merchant") for row in rows] == ["ראשון", "שני"]
+    assert printed_total == Decimal("154.00")

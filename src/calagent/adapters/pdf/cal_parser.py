@@ -3,7 +3,8 @@
 - the title's charge date fixes the billing month
 - each page's charges table is read line by line from its header to the total line: a dated line
   starts a charge, an undated line continues the previous charge's cells
-- every line between the header and the total must be one of those, or the parse fails
+- a table the page footer cuts before its total continues under the next page's header
+- every line between a header and the total or the footer must be one of those, or the parse fails
 """
 
 import re
@@ -36,6 +37,8 @@ _AMOUNT = re.compile(r"^\d{1,3}(?:,\d{3})*\.\d{2}$")
 _INSTALLMENT = re.compile(r"תשלום (\d+) מ - (\d+)")
 _HEADER_SECOND_LINE = "העסקה הוצג העסקה חיוב"
 _TOTAL_WORD = 'סה"כ'
+# The first word of the footer printed on every page, "errors and omissions excepted".
+_PAGE_FOOTER_WORD = "ט.ל.ח"
 _STANDING_ORDER = "הוראת קבע"
 _CELLS = ("merchant", "sector", "details")
 # Words whose tops lie this close to a line's first word sit on that line; table lines are about
@@ -110,6 +113,8 @@ def _read_table(pages: Sequence[Sequence[Line]]) -> tuple[list[_Row], Decimal]:
         for line in table:
             if any(_logical(word) == _TOTAL_WORD for word in line):
                 return rows, _printed_total(line)
+            if _logical(max(line, key=lambda word: word.x1)) == _PAGE_FOOTER_WORD:
+                break
             if cells := _cells(line, columns):
                 _read_line(cells, rows)
     raise StatementError("it has no total line after its charges")
