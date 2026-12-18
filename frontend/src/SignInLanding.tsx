@@ -49,7 +49,7 @@ export function SignInLanding({ clientId, onCredential }: Props) {
         <h1 className="app-heading">
           <img className="app-icon" src="favicon.svg" alt="" /> {t('card.name')}
         </h1>
-        <p className="app-tagline landing-flash">{t('landing.tagline')}</p>
+        <p className="app-tagline">{t('landing.tagline')}</p>
         <p className="landing-pitch">{withBold(t('landing.pitch'))}</p>
         <ol className="landing-steps">
           {STEPS.map((step) => (
@@ -70,7 +70,7 @@ export function SignInLanding({ clientId, onCredential }: Props) {
         )}
         <button
           type="button"
-          className="landing-more landing-flash"
+          className="landing-more"
           aria-expanded={detailed}
           onClick={() => setDetailed(!detailed)}
         >

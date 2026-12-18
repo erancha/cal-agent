@@ -33,6 +33,12 @@ describe('SignInLanding', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
   })
 
+  it('flashes only the sign-in button, not the tagline or More', () => {
+    renderLanding()
+    expect(screen.getByText(cardHe.landing.tagline)).not.toHaveClass('landing-flash')
+    expect(screen.getByRole('button', { name: he.landing.more })).not.toHaveClass('landing-flash')
+  })
+
   it('explains signing in with Google, folding the details; close hands focus back', async () => {
     const user = userEvent.setup()
     const { container } = renderLanding()
@@ -72,6 +78,8 @@ describe('SignInLanding', () => {
       'href',
       `https://wa.me/?text=${encodeURIComponent(`${message}\n${page}`)}`,
     )
+    // The page itself offers the Google sign-in; the invite leaves it out.
+    expect(message).not.toContain('Google')
     expect(screen.getByRole('link', { name: he.landing.sourceLink })).toHaveAttribute(
       'href',
       cardHe.sourceUrl,
