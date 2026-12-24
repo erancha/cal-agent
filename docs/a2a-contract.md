@@ -174,10 +174,7 @@ The text follows the agent's name, and the parenthesis names the cause, one of:
 `user` is the person the task was already bound to, or `""` when no person has been verified yet;
 a task whose pause names `""` serves the first verified person who continues it. A `continue`
 whose token names another Google account than the pause's `user` gets the same answer, with the
-cause `a different Google account signed in than the one this review was started for`; the task
-serves only its own person.
-
-After either pause the agent ends the stream, so a waiting task holds no connection.
+cause `a different Google account signed in than the one this review was started for`.
 
 To resume, the client sends a new message on the same `taskId` and `contextId`, with the
 person's current token and the caller's secret as on every call:

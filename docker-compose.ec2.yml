@@ -25,8 +25,8 @@ services:
     volumes: !override
       - cal_statements:/statements
 
-  # Published on the instance's address, where the security group admits only CloudFront and
-  # home-finance-agent's containers reach it at host.docker.internal.
+  # Published on the instance's address, where the security group admits only CloudFront and a
+  # caller's containers on the instance reach it at host.docker.internal.
   edge:
     image: cal-agent-edge:ec2
     platform: linux/arm64

@@ -66,10 +66,8 @@ sequenceDiagram
 
 The executor never writes to the HTTP response. It emits task events; the A2A SDK's request
 handler saves each one to the task store, publishes it to the task's event stream, and its routes
-turn the events into SSE frames. Because every event passes through the store and the stream, a
-task paused on one replica can be continued on another, and a task running on one can be followed
-from another ([scaling.md](scaling.md)). The SDK requires the task itself as the first event, so
-the executor emits the new task before any status.
+turn the events into SSE frames ([scaling.md](scaling.md)). The SDK requires the task itself as the
+first event, so the executor emits the new task before any status.
 
 ## The SDK's routes
 
@@ -117,10 +115,6 @@ The statements page is the other way in. It signs in with this agent's own Googl
 ([sign-in.md](../sign-in.md)), and its API accepts only tokens issued to that client. A person
 uploads into, lists and deletes from the folder of their own `sub`; nobody else's folder is
 reachable, and an id shaped like a path is refused before it becomes one.
-
-The agent honors a Google token that was issued to a partner's client. That is the trust two
-services under one roof place in one identity provider; an agent operated by a separate company
-would more likely issue tokens of its own after verifying the person (OAuth 2.0 token exchange).
 
 ## Admission before the task starts
 

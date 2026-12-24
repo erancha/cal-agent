@@ -23,10 +23,10 @@ files.
 The statements page is a React app in `frontend/`, bundled into one `statements.html` by Vite.
 `./scripts/test.sh` and the Dockerfile's `node:22-alpine` stage build it into `static/`, which is
 build output and gitignored, so the agent serves it from there on the host and from the image's
-copy in Compose. `public/` holds `landing.css`, shared byte for byte with the other apps' landing
-pages, and the tab's icon; Vite copies both beside the page. The page's texts are in
-`frontend/src/i18n/`: `en.json` and `he.json` are the same in every card agent, `card.en.json` and
-`card.he.json` hold this agent's own.
+copy in Compose. `public/` holds `landing.css`, the landing card's stylesheet, and the tab's icon;
+Vite copies both beside the page. The page's texts are in
+`frontend/src/i18n/`: `en.json` and `he.json` hold the page's texts, `card.en.json` and
+`card.he.json` this agent's own name, links, colour and pitch.
 
 For work on the page, start the stack, then run `AGENT_ORIGIN=http://localhost:8030 npm run dev`
 in `frontend/`: it serves the page with hot reload at http://localhost:5173 and proxies `/api` to
@@ -46,10 +46,8 @@ it first on every run, and stops with a list of every setting it needs that is s
 
 - `secrets.sh` — `LLM_API_KEY`, the Anthropic or OpenAI key of the model `LLM_MODEL` names.
 - `params.sh` — this deployment's own settings that are no secret: `LLM_MODEL` as
-  `provider:model` (`anthropic:claude-haiku-5-5` as created; `keyword` replaces the model with a
-  built-in keyword table that needs no key, as the tests and `tools/validate.sh` run),
-  `AUTH_CLIENT_ID`, the client id of the agent's own Google OAuth client
-  ([Sign-in](sign-in.md) sets it up), and the license contact.
+  `provider:model` (`anthropic:claude-haiku-5-5` as created), `AUTH_CLIENT_ID`, the client id of
+  the agent's own Google OAuth client ([Sign-in](sign-in.md) sets it up), and the license contact.
 - `aws-config.sh` — the access key pair and region of the AWS account `deploy.sh --ec2`
   deploys to; a machine that deploys only locally leaves it unfilled.
 
@@ -61,10 +59,10 @@ commented out at its default, and the test-only ones are marked as such.
 `tests/test_settings_files.py` holds the files to the settings the code reads, so no setting goes
 unexplained, and `tests/test_compose.py` holds the replicas' environment to the same list.
 
-`AGENT_URL` is `http://host.docker.internal:8030` as shipped,
-since a caller in Docker on this machine, such as the home finance agent, reaches the edge there;
-`localhost` would be the caller's own container. On the EC2 instance the card advertises the
-stack's CloudFront address instead. An edit to any of the three files takes a `deploy.sh` run.
+`AGENT_URL` is `http://host.docker.internal:8030` as shipped, since a caller in Docker on this
+machine reaches the edge there; `localhost` would be the caller's own container. On the EC2
+instance the card advertises the stack's CloudFront address instead. An edit to any of the three
+files takes a `deploy.sh` run.
 
 A script that loads a settings file first stops if git would track it, or a tracked file holds
 one of its secrets or email addresses, the license contact of `params.sh` excepted. It also
@@ -141,8 +139,11 @@ reachable.
   instance the statements. `--costs` sums the model calls of the running containers' logs by UTC
   day and by kind of call (a batch of merchants to categorize), in dollars at the prices of
   `src/calagent/adapters/model_costs.py`. With `--ec2` as its first argument it acts on the
-  instance, and `--ec2 --delete-stack` deletes this repo's EC2 stack: its port on the instance
-  and its distribution.
+  instance, and `--ec2 --delete-stack` deletes this repo's EC2 stack after asking for its name.
+  A guest's deletion removes its port on the instance and its distribution; its containers and
+  volumes stay on the instance. A host's deletion, refused while a guest runs on the instance,
+  removes the instance, its address, the security groups and the distribution, and leaves the
+  disk volume in the account, printing the command that deletes it.
 - [`test.sh`](../scripts/test.sh) — the quality gate, above.
 - [`init-env.sh`](../scripts/init-env.sh) — creates the settings files, above; `--force`
   replaces existing ones, hand-filled keys included.
@@ -160,7 +161,7 @@ of the settings files, Compose access, the callers-registry and statements-folde
 hand-over lines and the virtualenv setup. `lib/settings-guard.sh` keeps the gitignored files'
 values out of git, and `lib/ec2.sh` holds the EC2 target: the stack's deploy, the SSH connection
 with an EC2 Instance Connect key, and Compose pointed at the instance's Docker daemon. Both, and
-`template-ec2.yaml`, are the same files in every Docker Compose repo of the demo.
+`template-ec2.yaml`, are the same files in every Docker Compose repo.
 
 The IAM user of `aws-config.sh` needs to create and delete the stack's resources
 (CloudFormation, a rule in the host's security group, CloudFront distributions), to update the
@@ -236,8 +237,6 @@ reads the settings files, once `./scripts/test.sh unit` has created `.venv` and
 - The scripts source the settings files, so a key a file sets replaces a variable of the same
   name exported in the calling shell; a key left commented out does not. An agent started on the
   host reads the files the other way round: a variable of its environment wins.
-- The replicas read `allowed-callers.yaml` when they start, so registering or removing a caller
-  takes a `deploy.sh` run.
 - The replica tests run on the fixed port 18030, because the card advertises the URL the client
   calls.
 - `tests/statements/` is tracked: real statements go in `statements/` or as `*.real.pdf`, never

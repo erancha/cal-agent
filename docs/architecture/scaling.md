@@ -55,8 +55,7 @@ taken only when free, before the task turns `TASK_STATE_WORKING`, with a time to
 `TASK_LEASE_SECONDS` (60 by default); the executor renews it every third of that while it works and
 releases it when the task pauses, completes or fails. Of two continues reaching two replicas at
 once, the second cannot take the lease and is refused before its task resumes, with the store's
-version check as the net under it. A request whose caller disconnects never releases a lease early:
-the run it started may still be working, so the lease expires with its time to live.
+version check as the net under it.
 
 ## Scaling out
 

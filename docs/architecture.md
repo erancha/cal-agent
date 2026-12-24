@@ -15,7 +15,7 @@ the stack in [Development & deployment](development.md), and how each part is te
 ```mermaid
 flowchart LR
   subgraph CALLER[Caller  - another operator]
-    C([A2A client, e.g. the home finance agent])
+    C([A2A client])
   end
   C -->|JSON-RPC + SSE<br/>person's ID token + caller secret| N
   subgraph CAL[cal-agent  - this repo]
@@ -68,9 +68,9 @@ no request waits on in [Workers' responsibilities and flows](workers.md).
   card-specific.** Everything Cal-specific stops here: the PDF layout, Hebrew labels, cells that
   wrap onto a second line, installments, standing orders, purchases from merchants abroad. Rows
   leave cal-agent in the shared format, each in a category with the agent's confidence, `high`,
-  `medium` or `low`, or `uncategorized` when it cannot tell. A caller can talk to any card agent
-  that offers the skill, and owns only what spans cards: the person's own categories (which
-  outrank any card agent's), the budget, the totals and the summary.
+  `medium` or `low`, or `uncategorized` when it cannot tell. A caller owns only what spans cards:
+  the person's own categories (which outrank any card agent's), the budget, the totals and the
+  summary.
 
 ## Request flow
 
@@ -125,8 +125,8 @@ Compose file changes and how images reach it in [The EC2 stack](development.md#t
 
 ## Host or guest on EC2
 
-The instance serves the other Docker Compose repos too: one stack is its host, with the instance
-its own, and the others join it as guests, each with its own port and CloudFront distribution
+One EC2 instance serves the Docker Compose repos: one stack is its host, with the instance its
+own, and the others join it as guests, each with its own port and CloudFront distribution
 ([ADR 0008](adr/0008-any-docker-repo-can-host-the-instance.md)). `EC2_HOST_STACK` of `params.sh`
 makes cal-agent's stack either ([The EC2 stack](development.md#the-ec2-stack)).
 

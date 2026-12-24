@@ -24,20 +24,20 @@ title and the number and date formats, as well as every text of the page, the st
 
 ## Sign-in landing
 
-Signed out, the page shows one card, the same as the author's other apps that sign in with Google:
-the agent's name under the tab's icon, a tagline, a pitch, three numbered steps (sign in, load the
-statement PDFs, charges are categorized on request) and a "More" toggle that adds the details. The
-sign-in area has Google's own button, and a "Why sign in with Google?" toggle that explains why it
-is safe. Under the card, links invite a friend on WhatsApp and open the source on GitHub.
+Signed out, the page shows one card: the agent's name under the tab's icon, a tagline, a pitch,
+three numbered steps (sign in, load the statement PDFs, charges are categorized on request) and a
+"More" toggle that adds the details. The sign-in area has Google's own button, and a "Why sign in
+with Google?" toggle that explains why it is safe. Under the card, links invite a friend on
+WhatsApp and open the source on GitHub.
 
 ## Top bar and menu
 
-A signed-in page opens with a top bar, the same as RENTracker's and Summaries.AI's: the icon and the
-card agent's name at one end, and at the other a button with the person's initial and name. The
-button opens a menu under it, holding the person's name and email, the language switch and sign-out;
-a press outside the menu, or Escape, closes it. The name is the one Google gives, or the email when
-Google gives none. With authentication off nobody is signed in, so the button shows three lines
-instead and its menu holds only the language switch.
+A signed-in page opens with a top bar: the icon and the card agent's name at one end, and at the
+other a button with the person's initial and name. The button opens a menu under it, holding the
+person's name and email, the language switch and sign-out; a press outside the menu, or Escape,
+closes it. The name is the one Google gives, or the email when Google gives none. With
+authentication off nobody is signed in, so the button shows three lines instead and its menu holds
+only the language switch.
 
 ## Statements
 

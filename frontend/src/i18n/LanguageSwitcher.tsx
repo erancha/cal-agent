@@ -5,8 +5,8 @@ import { type Language, useLanguage } from './index.ts'
 const LABELS: Record<Language, string> = { en: 'EN', he: 'עב' }
 
 /**
- * Two joined buttons, EN and עב, the current language's one filled, the way RENTracker and
- * Summaries.AI show it. The pair keeps EN on the left in both directions.
+ * Two joined buttons, EN and עב, the current language's one filled. The pair keeps EN on the left
+ * in both directions.
  */
 export function LanguageSwitcher() {
   const { t } = useTranslation()

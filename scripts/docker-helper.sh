@@ -20,9 +20,12 @@
 #       are those of the containers now running: a container a deploy recreated starts its log
 #       anew.
 #   ./scripts/docker-helper.sh --ec2 --delete-stack
-#       Delete the EC2 stack of the git branch: its port on the instance and its
-#       CloudFront distribution, after asking to type the stack's name. Its containers and
-#       volumes stay on the instance; run --ec2 --stop [--volumes] first to remove them.
+#       Delete the EC2 stack of the git branch, after asking to type the stack's name. A guest's
+#       deletion removes its port on the instance and its CloudFront distribution; its containers
+#       and volumes stay on the instance, so run --ec2 --stop [--volumes] first to remove them.
+#       A host's deletion, refused while a guest runs on the instance, removes the instance, its
+#       address, the security groups and the distribution, and leaves the disk volume in the
+#       account, printing the command that deletes it.
 #   -h, --help
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -42,8 +45,7 @@ do_logs() {
   esac
 }
 
-# Docker reads --since as a duration in hours, minutes or seconds; a count of days becomes hours,
-# so --costs --since 2d reads as it does in the AWS repos.
+# Docker reads --since as a duration in hours, minutes or seconds, so a count of days becomes hours.
 do_costs() {
   local since="${2:-1h}"
   if [[ "$since" =~ ^([0-9]+)d$ ]]; then since="$((BASH_REMATCH[1] * 24))h"; fi

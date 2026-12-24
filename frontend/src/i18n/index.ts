@@ -2,13 +2,13 @@
  * Translation set-up for the statements page: Hebrew by default, English on a switch.
  *
  * Core responsibilities:
- * - Initializes i18next with the shared locale files merged with the card's own (`card.*.json`,
- *   the only files that differ between the card agents), in the stored language
+ * - Initializes i18next with the shared locale files merged with the card's own
+ *   (`card.*.json`), in the stored language
  * - Keeps `<html lang dir>` and the tab's title in step with the language (Hebrew is right to
  *   left)
  * - Paints the page in the card's accent colour
  * - `useLanguage` reads and changes the language; the choice is stored under the card file's
- *   `storageKey`, so each card agent remembers its own
+ *   `storageKey`
  * - `listOf` reads a list from the locale files
  */
 import i18n from 'i18next'

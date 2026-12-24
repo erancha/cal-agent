@@ -1,4 +1,4 @@
-"""The port that turns a statement file into a Statement."""
+"""The ports of statements: reading a file into a Statement, and keeping each person's files."""
 
 from dataclasses import dataclass
 from datetime import datetime

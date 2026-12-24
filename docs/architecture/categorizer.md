@@ -62,8 +62,7 @@ what goes wrong without it:
 has no default, so every deployment names its model. The answer's shape is enforced by the
 provider: Anthropic through a forced tool call whose input schema is the answer list, OpenAI
 through strict JSON-schema structured output, the same schema for both, with the category limited
-to the taxonomy. Both clients are asynchronous, so a replica keeps serving other streams while one
-task waits for the model.
+to the taxonomy.
 
 Claude may reason before it answers, and the reasoning counts against the call's output limit, so
 the Anthropic limit is 16384 tokens: a smaller one can run out on one batch of a few dozen

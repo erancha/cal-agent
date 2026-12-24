@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type ServerOptions } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// The agent's origin and the folder to build into differ per card agent, so they come from the
-// environment rather than this file, which every card agent shares byte for byte.
+// The agent's origin and the folder to build into differ per deployment, so they come from the
+// environment rather than this file.
 function required(name: string, what: string): string {
   const value = process.env[name]
   if (value === undefined || value === '') throw new Error(`${name} is not set; set it to ${what}`)

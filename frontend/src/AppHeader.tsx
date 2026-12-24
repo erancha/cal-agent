@@ -18,8 +18,8 @@ interface Props {
 const MENU_ID = 'app-menu'
 
 /**
- * The statements page's top bar, the same as RENTracker's and Summaries.AI's: the icon and the
- * app's name at one end, the menu button at the other.
+ * The statements page's top bar: the icon and the app's name at one end, the menu button at the
+ * other.
  *
  * - The button shows the person's initial and name, and opens a panel under itself holding the
  *   name and email, the language switch and sign-out

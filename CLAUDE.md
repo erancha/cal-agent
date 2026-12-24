@@ -72,12 +72,12 @@ registry, `allowed-callers.yaml`, is gitignored and not checked by the hook.
   distribution (`template-ec2.yaml`, `docker-compose.ec2.yml`), in the account of the gitignored
   `lib/aws-config.sh`.
 - `docker-helper.sh [--ec2]` — `--stop [--volumes]`, `--logs [-e] [service...]`, `--ps`,
-  `--costs [--since <age>]` (model spend by day and kind, summed by `lib/docker_helper.py`, the
-  same file in every Docker repo); `--ec2 --delete-stack` deletes this repo's EC2 stack.
+  `--costs [--since <age>]` (model spend by day and kind, summed by `lib/docker_helper.py`);
+  `--ec2 --delete-stack` deletes this repo's EC2 stack.
 - `lib/ec2.sh` — the EC2 target: the stack's deploy, SSH with an Instance Connect key, Compose
   against the instance's daemon. It, `template-ec2.yaml`, `lib/settings-guard.sh` (the checks
-  behind the pre-commit hook) and `.githooks/pre-commit` are the same files in every Docker
-  Compose repo, copied from loan-analyzer byte for byte.
+  behind the pre-commit hook), `lib/docker_helper.py` and `.githooks/pre-commit` are byte for
+  byte copies of loan-analyzer's and are changed there.
 - `tools/register-caller.sh` — registers or replaces an A2A caller in `allowed-callers.yaml`.
 - `tools/validate.sh [--tck]` — proves the agent from the client side; `--tck` adds the A2A TCK.
 - `tools/anonymize-statement.py` — copies a statement PDF with the holder's details replaced.

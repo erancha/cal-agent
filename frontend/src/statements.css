@@ -41,8 +41,8 @@ button.icon { display: inline-flex; padding: 4px; border-color: transparent;
 button.icon:hover:not(:disabled) { color: var(--err); border-color: var(--line); }
 button.icon svg { width: 16px; height: 16px; }
 .hint { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; }
-/* The statements page's top bar, as RENTracker and Summaries.AI draw it: the icon and the app's
-   name at one end, the menu button at the other. */
+/* The statements page's top bar: the icon and the app's name at one end, the menu button at the
+   other. */
 .app-header { position: sticky; top: 0; z-index: 10; background: var(--panel);
   border-bottom: 1px solid var(--line); }
 .app-header-inner { max-width: 640px; margin: 0 auto; padding: 0 16px; min-height: 64px;
@@ -82,8 +82,8 @@ button.icon svg { width: 16px; height: 16px; }
 .landing { max-width: none; margin: 0; font-size: 16px; }
 /* No build line follows the tagline here, so the tagline keeps that line's gap to the pitch. */
 .landing .landing-card .app-tagline { margin-bottom: 20px; }
-/* The language switch, centered under the page as RENTracker and Summaries.AI place it: two
-   joined buttons, the current language's one filled in the accent. */
+/* The language switch, centered under the page: two joined buttons,
+   the current language's one filled in the accent. */
 .page-language { display: flex; justify-content: center; margin-block: 20px; }
 .language-switcher { display: inline-flex; direction: ltr; }
 .language-switcher button { margin: 0; padding: 4px 12px; background: transparent;
